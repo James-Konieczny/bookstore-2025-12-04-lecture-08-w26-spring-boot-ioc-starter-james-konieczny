@@ -58,6 +58,7 @@ public class Application implements CommandLineRunner {
             System.out.println(" 4. Sell item(s)");
             System.out.println(" 5. List items");
             System.out.println(" 6. System Reset (Wipe DB)");
+            System.out.println(" 7. Search by Max Price");
             System.out.println("99. Quit");
             System.out.println("***********************");
             System.out.print("Enter choice: ");
@@ -77,6 +78,7 @@ public class Application implements CommandLineRunner {
                 case 4: sellItem(); break;
                 case 5: listAny(); break;
                 case 6: systemReset(); break;
+                case 7: searchByMaxPrice(); break;
                 case 99: System.out.println("Goodbye."); break;
                 default: System.out.println("Invalid choice.");
             }
@@ -202,6 +204,27 @@ public class Application implements CommandLineRunner {
             return Integer.parseInt(input.nextLine().trim());
         } catch (NumberFormatException e) {
             return -1;
+        }
+    }
+
+    private void searchByMaxPrice() {
+        System.out.print("Enter maximum price: ");
+        double maxPrice;
+        try {
+            maxPrice = Double.parseDouble(input.nextLine().trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid number.");
+            return;
+        }
+
+        List<ProductEntity> results = repository.findByPriceLessThan(maxPrice);
+        if (results.isEmpty()) {
+            System.out.println("No products found under $" + maxPrice);
+        } else {
+            System.out.println("Products under $" + maxPrice + ":");
+            for (ProductEntity p : results) {
+                System.out.println(" - " + p.getName() + " ($" + p.getPrice() + ")");
+            }
         }
     }
 }
